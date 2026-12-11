@@ -263,10 +263,14 @@ function txTable(ws,r,name,p){
   return last;
 }
 function putWb(wb,file){
-  if(!dl){toast("Unduhan tidak tersedia di tampilan ini.");return}
+  var name=file+"-"+today()+".xlsx";
   wb.xlsx.writeBuffer().then(function(buf){
     var u=new Uint8Array(buf),ab=u.buffer.slice(u.byteOffset,u.byteOffset+u.byteLength);
-    return dl.save({filename:file+"-"+today()+".xlsx",data:ab});
+    if(dl)return dl.save({filename:name,data:ab});
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([ab],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+    a.download=name;document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
   }).then(function(){toast("Laporan tersimpan.")},function(e){if(!e||e.code!=="declined")toast("Gagal menyimpan file.")});
 }
 function exportPocket(id){
