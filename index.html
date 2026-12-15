@@ -103,7 +103,14 @@ nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding
 nav button.on{color:var(--pri);background:var(--inbg)}
 #toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#0f1f4d;color:#fff;padding:11px 18px;border-radius:14px;font-size:14px;font-weight:600;z-index:9;max-width:90%;text-align:center}
 .tx .rt{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none}
-.stat .bub{width:32px;height:32px;border-radius:10px}
+.stat .bub,.gt .bub{width:32px;height:32px;border-radius:10px}
+.gt{padding:18px 20px;margin-bottom:16px}
+.gt .h{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--mut)}
+.gt .h .k{margin-left:auto;font-weight:600}
+.gt .v{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:12px 0 10px;white-space:nowrap}
+.gt .v.neg{color:var(--out)}
+.gt .f{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;font-weight:700}
+.gt .f .in{color:var(--in)}.gt .f .out{color:var(--out)}
 body.kb nav{display:none}
 @media(max-width:380px){.bal{padding:20px;border-radius:26px}.card{padding:16px}h2.hi{font-size:30px}.g2{gap:10px}}
 </style>
@@ -192,15 +199,22 @@ function det(){
   '<h3>Transaksi '+esc(p.name)+'</h3><div class="card" style="padding:6px 18px">'+(r.length?r.map(function(x){return txRow(x,false,false)}).join(""):'<div class="empty">Belum ada transaksi di kantong ini.</div>')+'</div>'+
   '<button class="btn dng'+(armed==="P"+p.id?" arm":"")+'" style="margin-top:6px" data-act="delP" type="button">'+(armed==="P"+p.id?"Yakin hapus? Transaksinya ikut hilang":"Hapus kantong "+esc(p.name))+'</button>';
 }
-function fit(){document.querySelectorAll(".bal .big,.stat .v").forEach(function(e){e.style.fontSize="";var f=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>e.clientWidth&&f>13){f-=1;e.style.fontSize=f+"px"}})}
+function fit(){document.querySelectorAll(".bal .big,.stat .v,.gt .v").forEach(function(e){e.style.fontSize="";var f=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>e.clientWidth&&f>13){f-=1;e.style.fontSize=f+"px"}})}
 function refresh(){
   var h="",n=state.pockets.length;
   for(var i=0;i<=n;i++)h+='<i class="'+(i===active?"on":"")+'"></i>';
   $("#dots").innerHTML=h;$("#pv").disabled=active===0;$("#nx").disabled=active===n;$("#det").innerHTML=det();fit();
 }
+function grand(){
+  var s=0,i=0,o=0,n=state.pockets.length;
+  state.pockets.forEach(function(p){var t=tot(p);s+=t.b;i+=t.i;o+=t.o});
+  return '<div class="card gt"><div class="h"><span class="bub in">'+ic("wallet",18)+'</span>Total keseluruhan<span class="k">'+n+' kantong</span></div>'+
+  '<div class="v'+(s<0?" neg":"")+'">'+rp(s)+'</div>'+
+  '<div class="f"><span class="in">Masuk '+rp(i)+'</span><span class="out">Keluar '+rp(o)+'</span></div></div>';
+}
 function home(){
   var d=new Date().toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long"});
-  return '<div class="date">'+esc(d)+'</div><h2 class="hi">Halo, Taye 👋</h2><p class="sub">Geser kantong, lalu catat langsung di bawahnya.</p>'+
+  return '<div class="date">'+esc(d)+'</div><h2 class="hi">Halo, Taye 👋</h2><p class="sub">Geser kantong, lalu catat langsung di bawahnya.</p>'+grand()+
   '<div class="sl" id="sl">'+state.pockets.map(slide).join("")+'<div class="addp" data-act="newP"><div>'+ic("plus",34)+'<div style="margin-top:8px">Kantong baru</div><div style="margin-top:4px;font-size:13px;font-weight:500;color:var(--mut)">Ketuk untuk mengisi formulir</div></div></div></div><div class="navrow"><button class="nv" id="pv" data-act="prev" aria-label="Kantong sebelumnya" type="button">‹</button><div class="dots" id="dots"></div><button class="nv" id="nx" data-act="next" aria-label="Kantong berikutnya" type="button">›</button></div><div id="det"></div>';
 }
 function addV(p){
